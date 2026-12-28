@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-turno="tarde">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kariny Silva, psicóloga clínica (CRP-PE 02/26089)</title>
+  <meta name="description" content="Psicoterapia on-line em Terapia Cognitivo-Comportamental para adolescentes e adultos, com hora marcada e sigilo. Converse pelo WhatsApp e combine o primeiro encontro." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231B2A57'/%3E%3Cpath d='M8 7h6v10h10v6H8z' fill='%23F2B53C'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bitter:wght@500;700&family=Fira+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --tinta: #1B2A57;
+      --tinta-suave: #4A567C;
+      --papel: #FFFFFF;
+      --tomate: #D9482B;
+      --cobalto: #2F5BD0;
+      --linha: #D5DBEA;
+      --titulo: 'Bitter', Georgia, serif;
+      --texto: 'Fira Sans', 'Segoe UI', sans-serif;
+    }
+
+    /* A luz da sala: muda conforme o turno escolhido */
+    [data-turno="manha"] { --parede: #BFE0EA; --piso: #D9A272; --ceu: #EAF7FB; --morro: #6FAE8C; --sobre: #1B2A57; --luz: .5;  --lampada: 0; --madeira: #1B2A57; --sol-x: 0px;  --sol-y: 0px;   --astro: #FFD466; }
+    [data-turno="tarde"] { --parede: #F6C253; --piso: #B8683C; --ceu: #FBE3A8; --morro: #C9743F; --sobre: #1B2A57; --luz: .42; --lampada: 0; --madeira: #1B2A57; --sol-x: 95px; --sol-y: 92px;  --astro: #EE6A36; }
+    [data-turno="noite"] { --parede: #26376F; --piso: #45304A; --ceu: #101A3C; --morro: #1C2B5A; --sobre: #FFFFFF; --luz: 0;   --lampada: 1; --madeira: #A9B6E2; --sol-x: 70px; --sol-y: -8px; --astro: #F4EFD8; }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { font: 400 1.0625rem/1.6 var(--texto); color: var(--tinta); background: var(--papel); }
+    a { color: inherit; text-underline-offset: .2em; }
+    h1, h2, h3 { font-family: var(--titulo); line-height: 1.12; text-wrap: balance; }
+    h2 { font-size: clamp(1.8rem, 3.4vw, 2.6rem); letter-spacing: -.02em; }
+    :focus-visible { outline: 3px solid var(--cobalto); outline-offset: 3px; border-radius: 4px; }
+    .miolo { width: min(1160px, 100% - 48px); margin-inline: auto; }
+
+    /* Sala (abertura) */
+    .sala { position: relative; overflow: hidden; background: var(--parede); color: var(--sobre); transition: background-color .7s, color .4s; }
+    .sala :focus-visible { outline-color: currentColor; }
+    .topo { display: flex; justify-content: space-between; align-items: center; gap: 24px; padding: 26px 0; }
+    .assinatura { font-family: var(--titulo); font-weight: 700; font-size: 1.15rem; line-height: 1.25; text-decoration: none; }
+    .assinatura small { display: block; font: 400 .9rem var(--texto); }
+    .menu { display: flex; gap: 28px; }
+    .menu a { text-decoration: none; font-weight: 500; padding: 8px 0; }
+    .menu a:hover { text-decoration: underline; }
+
+    .abertura { display: grid; grid-template-columns: 1fr 1.12fr; gap: 24px; align-items: end; }
+    .fala { align-self: center; padding: 24px 0 170px; position: relative; z-index: 1; }
+    h1 { font-size: clamp(2.7rem, 5.6vw, 4.6rem); letter-spacing: -.035em; line-height: 1.02; }
+    .fala > p { font-size: 1.2rem; line-height: 1.5; max-width: 31em; margin: 22px 0 30px; }
+    .cena { display: block; width: 100%; height: auto; overflow: visible; }
+    .cena .piso { fill: var(--piso); transition: fill .7s; }
+    .cena .ceu { fill: var(--ceu); transition: fill .7s; }
+    .cena .morro { fill: var(--morro); transition: fill .7s; }
+    .cena .astro { fill: var(--astro); transform: translate(var(--sol-x), var(--sol-y)); transition: transform .9s ease-in-out, fill .7s; }
+    .cena .luz { opacity: var(--luz); transition: opacity .7s; }
+    .cena .lampada { opacity: var(--lampada); transition: opacity .7s; }
+
+    /* Escolha do turno */
+    .turno { border: 0; }
+    .turno legend { font-weight: 500; margin-bottom: 10px; }
+    .turno div { display: inline-flex; border: 2px solid currentColor; border-radius: 10px; overflow: hidden; }
+    .turno label { position: relative; cursor: pointer; }
+    .turno label + label { border-left: 2px solid currentColor; }
+    .turno input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+    .turno span { display: block; padding: 11px 20px; font-weight: 500; }
+    .sala .turno input:checked + span { background: var(--sobre); color: var(--parede); }
+    .contato .turno input:checked + span { background: var(--tinta); color: #fff; }
+    .turno input:focus-visible + span { outline: 3px solid var(--cobalto); outline-offset: -5px; }
+
+    .botao { display: inline-block; background: var(--tomate); color: #fff; font: 600 1.0625rem/1.3 var(--texto); padding: 16px 26px; border: 0; border-radius: 10px; text-decoration: none; cursor: pointer; }
+    .botao:hover { background: #B93920; }
+    .fala .botao { margin-top: 22px; background: var(--tinta); }
+    .fala .botao:hover { background: #0F1B40; }
+    [data-turno="noite"] .fala .botao { background: #F6C253; color: var(--tinta); }
+    [data-turno="noite"] .fala .botao:hover { background: #FFD479; }
+
+    /* Motivos */
+    .motivos { padding: 104px 0 96px; }
+    .motivos .miolo { display: grid; grid-template-columns: 1fr 1.7fr; gap: 64px; }
+    .motivos p { margin-top: 18px; color: var(--tinta-suave); max-width: 24em; }
+    .motivos ul { list-style: none; font: 500 clamp(1.25rem, 2.1vw, 1.6rem)/1.35 var(--titulo); }
+    .motivos li { padding: 20px 0; border-bottom: 1px solid var(--linha); }
+    .motivos li:first-child { padding-top: 4px; }
+    .motivos li:last-child { border: 0; }
+
+    /* Percurso */
+    .percurso { background: #EAF1FB; padding: 96px 0; }
+    .percurso ol { list-style: none; display: grid; grid-template-columns: 1fr 1.5fr 1.5fr; margin-top: 52px; }
+    .percurso li { border-top: 6px solid var(--cobalto); padding: 24px 36px 0 0; }
+    .percurso li:nth-child(2) { border-color: var(--tomate); }
+    .percurso li:nth-child(3) { border-color: var(--tinta); }
+    .percurso h3 { font-size: 1.35rem; margin-bottom: 10px; }
+    .percurso li p { max-width: 24em; }
+
+    /* Quem atende */
+    .quem { padding: 104px 0; }
+    .quem .miolo { display: grid; grid-template-columns: 380px 1fr; gap: 72px; align-items: center; }
+    .retrato { aspect-ratio: 1; background: var(--cobalto); border-radius: 50%; overflow: hidden; position: relative; }
+    .retrato svg, .retrato img { width: 100%; height: 100%; display: block; object-fit: cover; }
+    .retrato p { position: absolute; left: 20px; top: 18px; color: #fff; font-weight: 500; }
+    .quem .texto p { margin-top: 18px; max-width: 36em; }
+    .formacao { list-style: none; margin-top: 28px; max-width: 36em; }
+    .formacao li { padding: 10px 0; border-top: 1px solid var(--linha); }
+
+    /* Combinados */
+    .combinados { padding: 0 0 104px; }
+    .combinados details { border-top: 1px solid var(--linha); }
+    .combinados details:last-child { border-bottom: 1px solid var(--linha); }
+    .combinados .lista { margin-top: 36px; }
+    .combinados summary { display: grid; grid-template-columns: 1fr 1.7fr 24px; gap: 24px; align-items: baseline; padding: 20px 0; cursor: pointer; list-style: none; }
+    .combinados summary::-webkit-details-marker { display: none; }
+    .combinados summary b { font: 700 1.2rem/1.3 var(--titulo); }
+    .combinados summary i { width: 12px; height: 12px; border: solid var(--tinta); border-width: 0 2px 2px 0; transform: rotate(45deg); justify-self: center; align-self: center; margin-top: -6px; }
+    .combinados details[open] summary i { transform: rotate(-135deg); margin-top: 6px; }
+    .combinados details p { margin: -4px 48px 24px calc((100% - 72px) / 2.7 + 24px); color: var(--tinta-suave); max-width: 38em; }
+
+    /* Contato */
+    .contato { background: #F6C253; padding: 96px 0; }
+    .contato .miolo { display: grid; grid-template-columns: 1fr 1fr; gap: 72px; align-items: start; }
+    .contato h2 + p { margin-top: 18px; max-width: 28em; }
+    .contato .direto { margin-top: 28px; line-height: 1.9; }
+    .contato form { display: grid; gap: 24px; }
+    .campo label { display: block; font-weight: 500; margin-bottom: 8px; }
+    .campo input { width: 100%; font: inherit; color: inherit; padding: 14px 16px; background: #fff; border: 2px solid var(--tinta); border-radius: 10px; }
+    .contato .turno div { background: #fff; }
+    .contato .botao { background: var(--tinta); justify-self: start; }
+    .contato .botao:hover { background: #0F1B40; }
+    .aviso { font-weight: 500; min-height: 1.6em; }
+    .aviso:empty { display: none; }
+
+    footer { background: var(--tinta); color: #fff; padding: 44px 0; }
+    footer .miolo { display: grid; grid-template-columns: 1fr 1.2fr; gap: 48px; }
+    footer strong { font-weight: 600; }
+
+    @media (max-width: 860px) {
+      .menu a:not(:last-child) { display: none; }
+      .abertura, .motivos .miolo, .quem .miolo, .contato .miolo, footer .miolo, .percurso ol { grid-template-columns: 1fr; }
+      .fala { padding: 20px 0 0; }
+      .fala > p { font-size: 1.1rem; margin: 18px 0 24px; }
+      .abertura { gap: 0; }
+      .motivos, .percurso, .quem, .contato { padding: 72px 0; }
+      .combinados { padding-bottom: 72px; }
+      .motivos .miolo, .quem .miolo, .contato .miolo { gap: 36px; }
+      .percurso ol { gap: 36px; margin-top: 36px; }
+      .retrato { max-width: 340px; width: 100%; }
+      .combinados summary { grid-template-columns: 1fr 24px; gap: 4px 16px; }
+      .combinados summary span { grid-row: 2; }
+      .combinados details p { margin: -4px 40px 22px 0; }
+      footer .miolo { gap: 24px; }
+    }
+    @media (max-width: 420px) {
+      .turno span { padding: 11px 16px; }
+      .botao { width: 100%; text-align: center; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="sala" id="inicio">
+    <div class="miolo">
+      <div class="topo">
+        <a class="assinatura" href="#inicio"><span data-campo="nome">Kariny Silva</span><small>Psicóloga clínica, <span data-campo="crp">CRP-PE 02/26089</span></small></a>
+        <nav class="menu" aria-label="Principal">
+          <a href="#encontros">Os encontros</a>
+          <a href="#quem">Quem atende</a>
+          <a href="#combinados">Valores e horários</a>
+          <a href="#contato">Contato</a>
+        </nav>
+      </div>
+
+      <div class="abertura">
+        <div class="fala">
+          <h1>Uma dessas cadeiras é sua.</h1>
+          <p>Psicoterapia on-line para <span data-campo="publico">adolescentes e adultos</span>. Um horário na semana para falar do que está difícil, com alguém preparado para ouvir.</p>
+          <fieldset class="turno">
+            <legend>Qual horário costuma ser melhor para você?</legend>
+            <div>
+              <label><input type="radio" name="turno-sala" value="manha" /><span>Manhã</span></label>
+              <label><input type="radio" name="turno-sala" value="tarde" checked /><span>Tarde</span></label>
+              <label><input type="radio" name="turno-sala" value="noite" /><span>Noite</span></label>
+            </div>
+          </fieldset>
+          <a class="botao" href="#contato">Marcar uma primeira conversa</a>
+        </div>
+
+        <svg class="cena" viewBox="0 0 640 600" role="img" aria-label="Ilustração de uma sala com duas poltronas frente a frente, uma mesinha entre elas e uma janela">
+          <defs>
+            <clipPath id="vidro"><rect x="205" y="40" width="250" height="250" /></clipPath>
+            <radialGradient id="brilho"><stop offset="0" stop-color="#FFE3A0" stop-opacity=".75" /><stop offset="1" stop-color="#FFE3A0" stop-opacity="0" /></radialGradient>
+          </defs>
+          <rect class="piso" x="-3000" y="490" width="7000" height="400" />
+
+          <circle class="lampada" cx="590" cy="215" r="230" fill="url(#brilho)" />
+
+          <!-- janela -->
+          <rect x="193" y="28" width="274" height="274" fill="#fff" />
+          <g clip-path="url(#vidro)">
+            <rect class="ceu" x="205" y="40" width="250" height="250" />
+            <circle class="astro" cx="275" cy="100" r="30" />
+            <path class="morro" d="M200 250Q270 185 340 235T470 215V300H200Z" />
+          </g>
+          <path d="M330 40V290M205 165H455" stroke="#fff" stroke-width="9" />
+          <rect x="180" y="300" width="300" height="13" fill="#fff" />
+
+          <!-- luz que entra -->
+          <path class="luz" d="M235 490H440L520 600H270Z" fill="#FFF3C9" />
+
+          <!-- tapete -->
+          <ellipse cx="322" cy="552" rx="285" ry="30" fill="#fff" opacity=".22" />
+
+          <!-- luminária -->
+          <path d="M590 215V540M560 541H620" stroke="var(--madeira)" stroke-width="7" stroke-linecap="round" />
+          <path d="M566 165H614L638 228H542Z" fill="#fff" />
+          <path class="lampada" d="M566 165H614L638 228H542Z" fill="#FFD466" />
+
+          <!-- poltrona esquerda -->
+          <g id="poltrona">
+            <path d="M66 505L56 548M196 505L204 548" stroke="var(--madeira)" stroke-width="10" stroke-linecap="round" />
+            <path d="M34 330Q30 300 60 300Q86 300 91 326L122 508H72Q56 508 53 492Z" fill="#D9482B" />
+            <rect x="84" y="430" width="136" height="40" rx="18" fill="#EE7354" />
+            <path d="M66 462H212V492Q212 508 196 508H82Q70 508 68 496Z" fill="#D9482B" />
+            <path d="M78 398H190Q212 398 212 418T190 436H186V508H92Z" fill="#B93920" />
+          </g>
+
+          <!-- poltrona direita: a sua -->
+          <g transform="translate(652 0) scale(-1 1)">
+            <path d="M96 505L86 548M226 505L234 548" stroke="var(--madeira)" stroke-width="10" stroke-linecap="round" />
+            <path d="M70 352Q70 316 104 316Q136 316 138 350L148 508H98Q82 508 80 492Z" fill="#2F5BD0" />
+            <rect x="112" y="430" width="138" height="40" rx="18" fill="#6E93F0" />
+            <path d="M94 462H242V492Q242 508 226 508H110Q98 508 96 496Z" fill="#2F5BD0" />
+            <path d="M106 402H222Q242 402 242 420T222 438H216V508H116Z" fill="#2349AE" />
+          </g>
+
+          <!-- mesinha com água e lenços -->
+          <path d="M316 478L300 550M316 478L334 550" stroke="var(--madeira)" stroke-width="7" stroke-linecap="round" />
+          <rect x="262" y="466" width="110" height="13" rx="6" fill="var(--madeira)" />
+          <path d="M277 426H303L299 466H281Z" fill="#fff" opacity=".9" />
+          <path d="M279 442H301L299 466H281Z" fill="#9CCFE2" />
+          <path d="M330 446Q326 426 338 430Q344 418 350 432Q360 430 354 446Z" fill="#fff" />
+          <rect x="318" y="444" width="46" height="22" rx="3" fill="#6FAE8C" />
+        </svg>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="motivos">
+      <div class="miolo">
+        <div>
+          <h2>Por onde as pessoas costumam começar</h2>
+          <p>Não precisa ter um diagnóstico, nem saber explicar direito. Uma frase como estas já basta.</p>
+        </div>
+        <ul>
+          <li>Acordo sem energia, mesmo depois de descansar.</li>
+          <li>Minha cabeça não para na hora de dormir.</li>
+          <li>Perdi alguém e a vida seguiu rápido demais.</li>
+          <li>Repito as mesmas brigas em todas as relações.</li>
+          <li>Preciso decidir uma coisa grande e travei.</li>
+          <li>Não aconteceu nada, só não estou bem.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="percurso" id="encontros">
+      <div class="miolo">
+        <h2>Como são os encontros</h2>
+        <ol>
+          <li>
+            <h3>Antes</h3>
+            <p>Você escreve pelo WhatsApp, tira dúvidas sobre valor e formato e combina um dia. Não precisa contar sua história por mensagem.</p>
+          </li>
+          <li>
+            <h3>No primeiro encontro</h3>
+            <p>Você conta o que trouxe você até aqui, no seu ritmo. Eu explico como trabalho e respondo ao que quiser perguntar. No fim, você decide se quer continuar.</p>
+          </li>
+          <li>
+            <h3>Nas semanas seguintes</h3>
+            <p>Os encontros passam a ter dia e hora fixos. De tempos em tempos, conversamos sobre o que mudou e o que ainda precisa de atenção.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="quem" id="quem">
+      <div class="miolo">
+        <div class="retrato">
+          <img src="kariny-retrato.jpg" alt="Kariny Silva sorrindo, sentada em uma poltrona" width="1072" height="1072" />
+        </div>
+        <div class="texto">
+          <h2>Quem vai estar na outra cadeira</h2>
+          <p>Sou <span data-campo="nome">Kariny Silva</span>, psicóloga clínica. Atendo <span data-campo="publico">adolescentes e adultos</span> on-line, com base na <span data-campo="abordagem">Terapia Cognitivo-Comportamental (TCC)</span>.</p>
+          <p>Meu trabalho integra ciência e prática: reflexões e ferramentas concretas para você viver de forma mais consciente, alinhada aos seus valores e objetivos.</p>
+          <p>Esse processo não é linear, mas é transformador.</p>
+          <ul class="formacao">
+            <li>Registro profissional: <span data-campo="crp">CRP-PE 02/26089</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="combinados" id="combinados">
+      <div class="miolo">
+        <h2>Valores, horários e outros combinados</h2>
+        <div class="lista">
+          <details><summary><b>Formato</b><span data-campo="formato">100% on-line</span><i></i></summary>
+            <p>As sessões são por videochamada, pelo celular ou computador. Você precisa de internet estável, fones de ouvido e um lugar onde possa falar sem interrupções.</p></details>
+          <details><summary><b>Duração</b><span data-campo="duracao">Cerca de 50 minutos, em geral uma vez por semana</span><i></i></summary>
+            <p>A frequência pode mudar ao longo do processo. Quando isso fizer sentido, a decisão é tomada em conjunto.</p></details>
+          <details><summary><b>Horários</b><span data-campo="horarios">Combinados pelo WhatsApp</span><i></i></summary>
+            <p>Diga pelo WhatsApp quais períodos funcionam para você e receba as opções disponíveis.</p></details>
+          <details><summary><b>Valor</b><span data-campo="valor">A combinar, pelo WhatsApp</span><i></i></summary>
+            <p>O valor depende da frequência e do formato do acompanhamento. Emito recibo; o reembolso segue as regras de cada plano de saúde, e vale confirmar com a operadora.</p></details>
+          <details><summary><b>Faltas e remarcações</b><span data-campo="remarcacao">Avise com antecedência pelo WhatsApp</span><i></i></summary>
+            <p>Imprevistos acontecem. Combinamos um novo horário, respeitando as regras acertadas no início do acompanhamento.</p></details>
+          <details><summary><b>Sigilo</b><span>O que é dito na sessão fica na sessão</span><i></i></summary>
+            <p>O sigilo é um dever previsto no Código de Ética do Psicólogo. As exceções são raras, previstas nas normas da profissão, e podem ser explicadas já no primeiro encontro.</p></details>
+          <details><summary><b>Adolescentes</b><span>Com autorização de um responsável</span><i></i></summary>
+            <p>O responsável participa do início e é informado do que for necessário para o cuidado. O conteúdo das conversas continua sendo do adolescente.</p></details>
+        </div>
+      </div>
+    </section>
+
+    <section class="contato" id="contato">
+      <div class="miolo">
+        <div>
+          <h2>Vamos marcar a primeira conversa</h2>
+          <p>O botão abre o WhatsApp com a mensagem pronta. Você pode ler e mudar o que quiser antes de enviar.</p>
+          <p class="direto">
+            WhatsApp: <a id="link-whatsapp" href="https://wa.me/5581996460834" data-campo="telefone">(81) 99646-0834</a><br />
+            Instagram: <a id="link-instagram" href="https://www.instagram.com/psi_kskariny/" data-campo="instagram">@psi_kskariny</a><br />
+            Local: <span data-campo="local">atendimento 100% on-line</span>
+          </p>
+        </div>
+        <form id="form" novalidate>
+          <div class="campo">
+            <label for="nome">Como você gosta de ser chamado(a)?</label>
+            <input id="nome" name="nome" type="text" autocomplete="given-name" aria-describedby="aviso" />
+          </div>
+          <fieldset class="turno">
+            <legend>Melhor horário</legend>
+            <div>
+              <label><input type="radio" name="turno-form" value="manha" /><span>Manhã</span></label>
+              <label><input type="radio" name="turno-form" value="tarde" checked /><span>Tarde</span></label>
+              <label><input type="radio" name="turno-form" value="noite" /><span>Noite</span></label>
+            </div>
+          </fieldset>
+          <button class="botao" type="submit">Abrir conversa no WhatsApp</button>
+          <p class="aviso" id="aviso" role="status"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="miolo">
+      <p><strong data-campo="nome">Kariny Silva</strong><br />Psicóloga clínica, <span data-campo="crp">CRP-PE 02/26089</span></p>
+      <p>Este site não atende urgências. Em uma crise, ligue <a href="tel:188"><strong>188</strong></a> (CVV, gratuito, 24 horas). Em emergência médica, ligue <a href="tel:192"><strong>192</strong></a> (SAMU).</p>
+    </div>
+  </footer>
+
+  <script>
+    /* ============================================================
+       DADOS DA KARINY: troque aqui e a página inteira se atualiza
+       ============================================================ */
+    const DADOS = {
+      nome:       'Kariny Silva',
+      crp:        'CRP-PE 02/26089',
+      whatsapp:   '5581996460834',                      // só números, com 55 e DDD. Ex.: 5581999999999
+      telefone:   '(81) 99646-0834',       // o mesmo número, como deve aparecer
+      instagram:  '@psi_kskariny',
+      local:      'atendimento 100% on-line',
+      publico:    'adolescentes e adultos',
+      abordagem:  'Terapia Cognitivo-Comportamental (TCC)',
+      formato:    '100% on-line',
+      duracao:    'Cerca de 50 minutos, em geral uma vez por semana',
+      horarios:   'Combinados pelo WhatsApp',
+      valor:      'A combinar, pelo WhatsApp',
+      remarcacao: 'Avise com antecedência pelo WhatsApp'
+    };
+
+    document.querySelectorAll('[data-campo]').forEach((el) => {
+      el.textContent = DADOS[el.dataset.campo];
+    });
+
+    // Os contatos só viram links depois de preenchidos
+    if (DADOS.whatsapp) document.getElementById('link-whatsapp').href = `https://wa.me/${DADOS.whatsapp}`;
+    if (DADOS.instagram) document.getElementById('link-instagram').href = `https://www.instagram.com/${DADOS.instagram.replace('@', '')}/`;
+
+    // Turno: muda a luz da sala e vai junto na mensagem
+    const raiz = document.documentElement;
+    const opcoes = document.querySelectorAll('.turno input');
+    function definirTurno(turno) {
+      raiz.dataset.turno = turno;
+      opcoes.forEach((o) => { o.checked = o.value === turno; });
+    }
+    opcoes.forEach((o) => o.addEventListener('change', () => definirTurno(o.value)));
+    const hora = new Date().getHours();
+    definirTurno(hora >= 5 && hora < 12 ? 'manha' : hora >= 12 && hora < 18 ? 'tarde' : 'noite');
+
+    // Mensagem pronta no WhatsApp
+    const aviso = document.getElementById('aviso');
+    const campoNome = document.getElementById('nome');
+    document.getElementById('form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const nome = campoNome.value.trim();
+      if (!nome) {
+        aviso.textContent = 'Escreva seu nome para montar a mensagem.';
+        campoNome.focus();
+        return;
+      }
+      if (!DADOS.whatsapp) {
+        aviso.textContent = 'Falta cadastrar o número de WhatsApp no bloco DADOS, no fim do index.html.';
+        return;
+      }
+      aviso.textContent = '';
+      const turnos = { manha: 'de manhã', tarde: 'à tarde', noite: 'à noite' };
+      const texto = `Olá! Meu nome é ${nome} e gostaria de marcar uma primeira conversa. ` +
+                    `O melhor horário para mim costuma ser ${turnos[raiz.dataset.turno]}.`;
+      window.open(`https://wa.me/${DADOS.whatsapp}?text=${encodeURIComponent(texto)}`, '_blank', 'noopener');
+    });
+  </script>
+</body>
+</html>
